@@ -3,6 +3,8 @@ package com.sdkjdx.sk530_backend.dto;
 import lombok.Builder;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Data
 @Builder
 public class UserInfoResponse {
@@ -11,4 +13,6 @@ public class UserInfoResponse {
     private String email;
     private String avatar;
     private String role;
+    private LocalDateTime createdAt;
+
 }
