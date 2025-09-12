@@ -90,7 +90,35 @@ CREATE TABLE `comment` (
   CONSTRAINT `fk_comment_parent` FOREIGN KEY (`parent_id`) REFERENCES `comment` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评论表';
 use sk530_backend;
-INSERT INTO category (name, description) VALUES ('技术杂谈', '分享各类技术知识');
+CREATE TABLE `announcement` (
+                                `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '通知ID',
+                                `title` VARCHAR(255) NOT NULL COMMENT '通知标题',
+                                `content` MEDIUMTEXT NOT NULL COMMENT '通知内容',
+                                `type` VARCHAR(20) NOT NULL DEFAULT 'NORMAL' COMMENT '通知类型 (NORMAL: 普通, URGENT: 紧急, IMPORTANT: 重要)',
+                                `status` VARCHAR(20) NOT NULL DEFAULT 'PUBLISHED' COMMENT '状态 (PUBLISHED: 已发布, DRAFT: 草稿)',
+                                `publish_time` DATETIME NULL COMMENT '发布时间',
+                                `expire_time` DATETIME NULL COMMENT '过期时间',
+                                `sticky` BOOLEAN NOT NULL DEFAULT FALSE COMMENT '是否置顶',
+                                `created_by` BIGINT NOT NULL COMMENT '创建者ID',
+                                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                                `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+                                PRIMARY KEY (`id`),
+                                INDEX `idx_created_by` (`created_by`),
+                                INDEX `idx_publish_time` (`publish_time`),
+                                INDEX `idx_status` (`status`),
+                                CONSTRAINT `fk_announcement_user` FOREIGN KEY (`created_by`) REFERENCES `user` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='通知公告表';
 
-
-
+CREATE TABLE `announcement_attachment` (
+                                           `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '附件ID',
+                                           `announcement_id` BIGINT NOT NULL COMMENT '通知ID',
+                                           `file_name` VARCHAR(255) NOT NULL COMMENT '原始文件名',
+                                           `file_path` VARCHAR(500) NOT NULL COMMENT '文件存储路径',
+                                           `file_size` BIGINT NOT NULL COMMENT '文件大小(字节)',
+                                           `file_type` VARCHAR(100) NOT NULL COMMENT '文件类型',
+                                           `download_count` INT NOT NULL DEFAULT 0 COMMENT '下载次数',
+                                           `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                                           PRIMARY KEY (`id`),
+                                           INDEX `idx_announcement_id` (`announcement_id`),
+                                           CONSTRAINT `fk_attachment_announcement` FOREIGN KEY (`announcement_id`) REFERENCES `announcement` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='通知附件表';
