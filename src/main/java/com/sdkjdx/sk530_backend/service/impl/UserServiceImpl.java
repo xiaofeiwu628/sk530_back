@@ -1,14 +1,12 @@
 package com.sdkjdx.sk530_backend.service.impl;
 
-import com.sdkjdx.sk530_backend.dto.LoginRequest;
-import com.sdkjdx.sk530_backend.dto.LoginResponse;
-import com.sdkjdx.sk530_backend.dto.RegisterRequest;
-import com.sdkjdx.sk530_backend.dto.UserInfoResponse;
+import com.sdkjdx.sk530_backend.dto.*;
 import com.sdkjdx.sk530_backend.entity.User;
 import com.sdkjdx.sk530_backend.exception.ResourceNotFoundException;
 import com.sdkjdx.sk530_backend.repository.UserRepository;
 import com.sdkjdx.sk530_backend.service.UserService;
 import com.sdkjdx.sk530_backend.utils.JwtUtil;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -55,8 +53,18 @@ public class UserServiceImpl implements UserService {
         final UserDetails userDetails = userDetailsService.loadUserByUsername(loginRequest.getUsername());
         final String token = jwtUtil.generateToken(userDetails);
 
-        return new LoginResponse(token, userDetails.getUsername());
+        // 获取用户完整信息以获取角色
+        User user = userRepository.findByUsername(loginRequest.getUsername())
+                .orElseThrow(() -> new ResourceNotFoundException("User", "username", loginRequest.getUsername()));
+
+        return new LoginResponse(
+                token,
+                userDetails.getUsername(),
+                user.getRole(),
+                3600L  // 1小时过期
+        );
     }
+
 
     @Override
     public UserInfoResponse getUserInfo(String username) {
@@ -81,6 +89,32 @@ public class UserServiceImpl implements UserService {
         return mapToUserInfoResponse(user);
     }
 
+    @Override
+    @Transactional
+    public void changePassword(String username, ChangePasswordRequest request) {
+        // 1. 验证新密码和确认密码是否一致
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new RuntimeException("新密码和确认密码不一致");
+        }
+
+        // 2. 查找用户
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "username", username));
+
+        // 3. 验证当前密码是否正确
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new RuntimeException("当前密码不正确");
+        }
+
+        // 4. 检查新密码是否与当前密码相同
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+            throw new RuntimeException("新密码不能与当前密码相同");
+        }
+
+        // 5. 更新密码
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+    }
     // 抽离出一个公共的转换方法
     private UserInfoResponse mapToUserInfoResponse(User user) {
         return UserInfoResponse.builder()

@@ -1,5 +1,6 @@
 package com.sdkjdx.sk530_backend.controller;
 
+import com.sdkjdx.sk530_backend.annotation.RequireRole;
 import com.sdkjdx.sk530_backend.dto.AnnouncementCreateRequest;
 import com.sdkjdx.sk530_backend.dto.AnnouncementResponse;
 import com.sdkjdx.sk530_backend.dto.AnnouncementUpdateRequest;
@@ -37,7 +38,7 @@ public class AnnouncementController {
 
     // 创建通知 (仅管理员)
     @PostMapping(consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
-    @PreAuthorize("hasRole('ADMIN')")
+    @RequireRole("ROLE_ADMIN")
     public ResponseEntity<AnnouncementResponse> createAnnouncement(
             @Valid @RequestPart("request") AnnouncementCreateRequest request,
             @RequestPart(value = "files", required = false) MultipartFile[] files,
@@ -48,7 +49,7 @@ public class AnnouncementController {
 
     // 更新通知 (仅管理员)
     @PutMapping(value = "/{id}", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
-    @PreAuthorize("hasRole('ADMIN')")
+    @RequireRole("ROLE_ADMIN")
     public ResponseEntity<AnnouncementResponse> updateAnnouncement(
             @PathVariable Long id,
             @Valid @RequestPart("request") AnnouncementUpdateRequest request,
@@ -59,7 +60,7 @@ public class AnnouncementController {
 
     // 删除通知 (仅管理员)
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @RequireRole("ROLE_ADMIN")
     public ResponseEntity<Void> deleteAnnouncement(@PathVariable Long id) {
         announcementService.deleteAnnouncement(id);
         return ResponseEntity.noContent().build();

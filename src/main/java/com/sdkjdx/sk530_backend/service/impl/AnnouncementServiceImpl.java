@@ -15,6 +15,7 @@ import com.sdkjdx.sk530_backend.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -139,7 +140,9 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     }
 
     private AnnouncementAttachment createAttachment(MultipartFile file, Announcement announcement) {
-        String storedFilename = fileStorageService.store(file);
+        // 从SecurityContext获取当前用户名
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        String storedFilename = fileStorageService.store(file, username);
         AnnouncementAttachment attachment = new AnnouncementAttachment();
         attachment.setAnnouncement(announcement);
         attachment.setFileName(file.getOriginalFilename());

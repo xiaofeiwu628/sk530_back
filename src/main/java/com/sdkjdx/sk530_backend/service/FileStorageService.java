@@ -16,7 +16,7 @@ public interface FileStorageService {
      * @param file MultipartFile
      * @return 存储后的文件名 (唯一)
      */
-    String store(MultipartFile file);
+    String store(MultipartFile file, String username);  // 添加用户名参数
 
     /**
      * 加载文件为路径

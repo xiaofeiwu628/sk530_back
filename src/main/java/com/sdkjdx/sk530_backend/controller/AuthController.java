@@ -18,11 +18,11 @@ public class AuthController {
 
     private final UserService userService;
 
-    @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody RegisterRequest registerRequest) {
-        userService.register(registerRequest);
-        return ResponseEntity.ok("User registered successfully!");
-    }
+//    @PostMapping("/register")
+//    public ResponseEntity<?> registerUser(@RequestBody RegisterRequest registerRequest) {
+//        userService.register(registerRequest);
+//        return ResponseEntity.ok("User registered successfully!");
+//    }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> loginUser(@RequestBody LoginRequest loginRequest) {

@@ -38,7 +38,7 @@ public class FileStorageServiceImpl implements FileStorageService {
     }
 
     @Override
-    public String store(MultipartFile file) {
+    public String store(MultipartFile file, String username) {
         if (file.isEmpty()) {
             throw new FileStorageException("无法存储空文件。");
         }
@@ -48,20 +48,28 @@ public class FileStorageServiceImpl implements FileStorageService {
             throw new FileStorageException("文件名不能为空");
         }
 
+        // 检查路径遍历
+        if (originalFilename.contains("..")) {
+            throw new FileStorageException("文件名包含无效的路径序列 " + originalFilename);
+        }
+
         String extension = StringUtils.getFilenameExtension(originalFilename);
-        String storedFilename = UUID.randomUUID().toString() + "." + extension;
+        String nameWithoutExtension = originalFilename;
+        if (extension != null) {
+            nameWithoutExtension = originalFilename.substring(0, originalFilename.lastIndexOf('.'));
+        }
+
+        // 生成包含用户名和时间戳的文件名
+        String timestamp = String.valueOf(System.currentTimeMillis());
+        String storedFilename = nameWithoutExtension + "_" + username + "_" + timestamp;
+        if (extension != null) {
+            storedFilename += "." + extension;
+        }
 
         try {
-            // 检查原始文件名是否包含路径遍历字符
-            if (originalFilename.contains("..")) {
-                throw new FileStorageException("文件名包含无效的路径序列 " + originalFilename);
-            }
-
-            // 构建目标文件路径
             Path destinationFile = this.rootLocation.resolve(storedFilename).normalize().toAbsolutePath();
             Path rootPath = this.rootLocation.normalize().toAbsolutePath();
 
-            // 修复：使用startsWith检查，确保目标路径在根目录内
             if (!destinationFile.startsWith(rootPath)) {
                 throw new FileStorageException("无法将文件存储在当前目录之外。");
             }
@@ -72,6 +80,7 @@ public class FileStorageServiceImpl implements FileStorageService {
             throw new FileStorageException("存储文件失败 " + originalFilename, e);
         }
     }
+
 
 
     @Override
