@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -43,8 +44,8 @@ public class FileStorageServiceImpl implements FileStorageService {
             throw new FileStorageException("无法存储空文件。");
         }
 
-        String originalFilename = StringUtils.cleanPath(file.getOriginalFilename());
-        if (originalFilename == null || originalFilename.isBlank()) {
+        String originalFilename = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+        if (originalFilename.isBlank()) {
             throw new FileStorageException("文件名不能为空");
         }
 

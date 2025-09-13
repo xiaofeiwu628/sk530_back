@@ -2,7 +2,6 @@ package com.sdkjdx.sk530_backend.controller;
 
 import com.sdkjdx.sk530_backend.dto.LoginRequest;
 import com.sdkjdx.sk530_backend.dto.LoginResponse;
-import com.sdkjdx.sk530_backend.dto.RegisterRequest;
 import com.sdkjdx.sk530_backend.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
